@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STAAR Response Builder</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; }
+  h1 { color: #2c3e50; }
+  .card { max-width: 600px; border: 1px solid #ccc; padding: 20px; border-radius: 10px; }
+  .grid { display: flex; gap: 8px; margin-top: 10px; }
+  .grid input { width: 40px; height: 40px; text-align: center; font-size: 18px; }
+  button { padding: 10px 15px; margin-top: 15px; }
+  .feedback { margin-top: 10px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>STAAR Response Builder</h1>
+<p>One question at a time. Enter answers using the grid boxes (like STAAR). Use digits, /, or %.</p>
+
+<div class="card">
+  <div id="questionText"></div>
+  <div class="grid" id="grid"></div>
+  <div class="feedback" id="feedback"></div>
+  <button onclick="submitAnswer()">Submit</button>
+  <button onclick="nextQuestion()">Next</button>
+</div>
+
+<p id="finalScore"></p>
+
+<script>
+const questions = [
+  { q: "0.75 as a fraction", a: "3/4" },
+  { q: "3/5 as a decimal", a: "0.6" },
+  { q: "0.2 as a percent", a: "20%" },
+  { q: "45% as a decimal", a: "0.45" },
+  { q: "7/8 as a decimal (nearest hundredth)", a: "0.88" },
+  { q: "0.125 as a fraction", a: "1/8" },
+  { q: "0.4 as a percent", a: "40%" },
+  { q: "9/20 as a decimal", a: "0.45" },
+  { q: "18 out of 20 as a percent", a: "90%" },
+  { q: "0.6 as a fraction", a: "3/5" },
+  { q: "25% as a decimal", a: "0.25" },
+  { q: "3/4 as a percent", a: "75%" },
+  { q: "30 out of 40 as a decimal", a: "0.75" },
+  { q: "0.5 as a fraction", a: "1/2" },
+  { q: "Correct percent for 0.5", a: "50%" },
+  { q: "Correct decimal for 2/10", a: "0.2" },
+  { q: "Correct decimal for 80%", a: "0.8" },
+  { q: "0.4 + 0.35 as a percent", a: "75%" },
+  { q: "75% as a fraction", a: "3/4" },
+  { q: "6 out of 8 as a decimal", a: "0.75" }
+];
+
+let current = 0;
+let score = 0;
+let answered = new Array(questions.length).fill(false);
+
+function loadQuestion() {
+  document.getElementById("questionText").innerText = (current+1) + ". " + questions[current].q;
+  document.getElementById("feedback").innerText = "";
+
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+
+  for (let i = 0; i < 5; i++) {
+    const box = document.createElement("input");
+    box.maxLength = 1;
+    grid.appendChild(box);
+  }
+}
+
+function getGridAnswer() {
+  const inputs = document.querySelectorAll("#grid input");
+  return Array.from(inputs).map(i => i.value).join("").trim();
+}
+
+function submitAnswer() {
+  const student = getGridAnswer();
+  const correct = questions[current].a;
+
+  if (!answered[current]) {
+    if (student === correct) {
+      score++;
+      document.getElementById("feedback").innerText = "Correct";
+      document.getElementById("feedback").style.color = "green";
+    } else {
+      document.getElementById("feedback").innerText = "Incorrect (Correct: " + correct + ")";
+      document.getElementById("feedback").style.color = "red";
+    }
+    answered[current] = true;
+  }
+}
+
+function nextQuestion() {
+  if (current < questions.length - 1) {
+    current++;
+    loadQuestion();
+  } else {
+    document.getElementById("finalScore").innerText = "Final Score: " + score + " / " + questions.length;
+  }
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
